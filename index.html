@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Murgueros - Balconada</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.85rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .banner {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fde68a;
+    }
+
+    .banner.hidden {
+      display: none;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    button {
+      padding: 0.75rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      font-size: 0.85rem;
+      padding: 0.45rem 0.8rem;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e5e7eb;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .list-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      background: #eef2ff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem 0.5rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Registro de Murgueros</h1>
+      <p>Ingresá tu nombre y apellido para sumarte al listado.</p>
+    </header>
+
+    <div id="modeBanner" class="banner hidden">
+      Modo local activo: los datos se guardan solo en este navegador. Pegá la URL de tu Google Apps Script en <code>GOOGLE_SCRIPT_URL</code> dentro de <code>index.html</code> para guardarlos en Google Sheets.
+    </div>
+
+    <section class="card">
+      <form id="registroForm">
+        <div class="fields">
+          <div>
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan" required autocomplete="given-name" />
+          </div>
+          <div>
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" name="apellido" placeholder="Ej: Pérez" required autocomplete="family-name" />
+          </div>
+        </div>
+        <button type="submit" id="submitBtn" class="btn-primary">Registrar murguero</button>
+        <div id="statusMsg" class="status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>
+          Murgueros registrados
+          <span id="contador" class="badge">0</span>
+        </h2>
+        <button type="button" id="refreshBtn" class="btn-secondary">Actualizar listado</button>
+      </div>
+
+      <div id="listadoContainer">
+        <p class="empty">Cargando listado...</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Pegá acá la URL de tu Web App de Google Apps Script cuando la implementes.
+    // Ejemplo: "https://script.google.com/macros/s/AKfycb.../exec"
+    const GOOGLE_SCRIPT_URL = "";
+
+    const STORAGE_KEY = "murgueros_balconada_v1";
+
+    const form = document.getElementById("registroForm");
+    const nombreInput = document.getElementById("nombre");
+    const apellidoInput = document.getElementById("apellido");
+    const submitBtn = document.getElementById("submitBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const listadoContainer = document.getElementById("listadoContainer");
+    const contador = document.getElementById("contador");
+    const modeBanner = document.getElementById("modeBanner");
+
+    const usaGoogleSheets = GOOGLE_SCRIPT_URL.trim().length > 0;
+    if (!usaGoogleSheets) {
+      modeBanner.classList.remove("hidden");
+    }
+
+    function mostrarEstado(texto, tipo) {
+      statusMsg.textContent = texto;
+      statusMsg.className = "status " + tipo;
+    }
+
+    function limpiarEstado() {
+      statusMsg.textContent = "";
+      statusMsg.className = "status";
+    }
+
+    function escapeHtml(texto) {
+      return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderizarListado(murgueros) {
+      contador.textContent = murgueros.length;
+
+      if (!murgueros.length) {
+        listadoContainer.innerHTML = '<p class="empty">Todavía no hay murgueros registrados.</p>';
+        return;
+      }
+
+      const filas = murgueros
+        .map((m, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(m.nombre)}</td>
+            <td>${escapeHtml(m.apellido)}</td>
+            <td>${escapeHtml(m.fecha || "")}</td>
+          </tr>
+        `)
+        .join("");
+
+      listadoContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre</th>
+              <th>Apellido</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>${filas}</tbody>
+        </table>
+      `;
+    }
+
+    function leerLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarLocal(lista) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    async function cargarMurgueros() {
+      refreshBtn.disabled = true;
+      try {
+        if (!usaGoogleSheets) {
+          renderizarListado(leerLocal());
+          return;
+        }
+
+        const resp = await fetch(GOOGLE_SCRIPT_URL, { method: "GET" });
+        if (!resp.ok) throw new Error("Error HTTP " + resp.status);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || "No se pudo leer la hoja de cálculo");
+
+        renderizarListado(data.murgueros || []);
+      } catch (err) {
+        listadoContainer.innerHTML = `<p class="empty">No se pudo cargar el listado (${escapeHtml(err.message)}).</p>`;
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    async function registrarMurguero(nombre, apellido) {
+      if (!usaGoogleSheets) {
+        const lista = leerLocal();
+        lista.push({
+          nombre,
+          apellido,
+          fecha: new Date().toLocaleString("es-AR")
+        });
+        guardarLocal(lista);
+        renderizarListado(lista);
+        return;
+      }
+
+      // Usamos text/plain para evitar el preflight CORS de Google Apps Script
+      const resp = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ nombre, apellido })
+      });
+
+      if (!resp.ok) throw new Error("Error HTTP " + resp.status);
+      const data = await resp.json();
+      if (!data.ok) throw new Error(data.error || "No se pudo guardar el registro");
+
+      await cargarMurgueros();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarEstado();
+
+      const nombre = nombreInput.value.trim();
+      const apellido = apellidoInput.value.trim();
+
+      if (!nombre || !apellido) {
+        mostrarEstado("Por favor completá nombre y apellido.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Guardando...";
+
+      try {
+        await registrarMurguero(nombre, apellido);
+        form.reset();
+        nombreInput.focus();
+        mostrarEstado(`¡${nombre} ${apellido} registrado correctamente!`, "success");
+      } catch (err) {
+        mostrarEstado("Error al registrar: " + err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Registrar murguero";
+      }
+    });
+
+    refreshBtn.addEventListener("click", cargarMurgueros);
+
+    cargarMurgueros();
+  </script>
+</body>
+</html>
